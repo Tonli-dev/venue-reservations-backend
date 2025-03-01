@@ -25,11 +25,11 @@ class Event extends Model
     }
 
     //sorts
-    public function scopeOrderByName($query, $direction = 'asc')
+    public function scopeOrderByName($query, $direction)
     {
         return $query->orderBy('name', $direction);
     }
-    public function scopeOrderByDate($query, $direction = 'asc')
+    public function scopeOrderByDate($query, $direction)
     {
         return $query->orderBy('date', $direction);
     }

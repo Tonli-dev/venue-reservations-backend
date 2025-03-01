@@ -4,11 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Http\Resources\EventResource;
+use App\Http\Resources\ReservationResource;
 use App\Http\Requests\Events\StoreEventRequest;
 use App\Http\Requests\Events\UpdateEventRequest;
 use App\Http\Resources\EventWithReservationsResource;
-use App\Http\Resources\ReservationResource;
 
 class EventController extends Controller
 {
@@ -17,10 +18,18 @@ class EventController extends Controller
     {
 
         $perPage = $request->get('per_page') ? $request->get('per_page') : 50;
-        $sortBy = $request->get('sort_by') ? $request->get('sort_by') : 'created_at';
+        $sortBy = $request->get('sort_by') ? $request->get('sort_by') : 'date';
         $sortDirection = $request->get('sort_direction') ? $request->get('sort_direction') : 'asc';
+        
+        $showPastEvents = $request->show_past_events;
 
-        $events = Event::where('date', '>=', now()->toDateString());
+        if($showPastEvents === 'true') {
+            $events = Event::query();
+
+        }
+        else {
+            $events = Event::where('date', '>=', now()->toDateString());
+        }
         // filter
         if ($request->get('name')) {
             $events = $events->whereName($request->get('name'));
@@ -35,8 +44,6 @@ class EventController extends Controller
         else if($sortBy == 'date') {
             $events = $events->orderByDate($sortDirection);
         }
-
-
 
         $events = $events->paginate($perPage);
         return EventResource::collection($events);
@@ -69,6 +76,8 @@ class EventController extends Controller
     {
         $event->name = $request->name ?? $event->name;
         $event->date = $request->date ?? $event->date;
+        $event->paypal_link = $request->paypal_link ?? $event->paypal_link;
+        $event->paypal_link_vip = $request->paypal_link_vip ?? $event->paypal_link_vip;
         $event->save();
 
         return new EventResource($event);

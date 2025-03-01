@@ -47,6 +47,7 @@ class ReservationController extends Controller
         $reservation->event()->associate($request->event_id);
         $reservation->reserved_by = $request->reserved_by;
         $reservation->instagram_link = $request->instagram_link;
+        $reservation->is_temporary = $request->is_temporary ?? false;
 
         $reservation->save();
 
@@ -63,6 +64,7 @@ class ReservationController extends Controller
         $reservation->event()->associate($request->event_id ?? $reservation->event_id);
         $reservation->reserved_by = $request->reserved_by ?? $reservation->reserved_by;
         $reservation->instagram_link = $request->instagram_link ?? $reservation->instagram_link;
+        $reservation->is_temporary = $request->is_temporary ?? $reservation->is_temporary;
 
         $reservation->save();
 

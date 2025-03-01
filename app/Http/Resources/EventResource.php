@@ -19,6 +19,8 @@ class EventResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'date' => $this->date,
+            'paypal_link' => $this->paypal_link,
+            'paypal_link_vip' => $this->paypal_link_vip,
         ];
     }
 }
