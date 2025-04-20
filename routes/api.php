@@ -35,10 +35,17 @@ Route::get('tables', [TableController::class, 'index']);
 
 Route::get('events/upcoming', [EventController::class, 'getUpcomingEvents']);
 Route::get('events/{event}/reservations', [EventController::class, 'getReservations']);
+Route::get('storage/events/{file}', function ($file) {
+    return response()->file('storage/events/' . $file);
+});
+
 
 Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::get('user-details', [AuthController::class, 'userDetails']);
     Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
+    Route::put('events/{event}/update-paypal-links', [EventController::class, 'updatePaypalLinks']);
+    Route::post('events/{event}/upload-image', [EventController::class, 'uploadEventImage']);
+    Route::delete('events/{event}/delete-image', [EventController::class, 'deleteEventImage']);
     Route::resource('events', EventController::class);
     Route::resource('users', UserController::class);
     Route::resource('reservations', ReservationController::class);

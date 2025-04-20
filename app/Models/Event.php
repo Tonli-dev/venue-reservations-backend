@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Event extends Model
 {
@@ -32,5 +33,13 @@ class Event extends Model
     public function scopeOrderByDate($query, $direction)
     {
         return $query->orderBy('date', $direction);
+    }
+
+    /* Attributes */
+    protected function imageUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn($value, $attributes) => $this->image_path ? asset("storage/event-images/{$this->image_path}") : "",
+        );
     }
 }
