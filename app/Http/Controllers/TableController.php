@@ -11,7 +11,7 @@ class TableController extends Controller
     public function index()
     {
         $redTables = Table::where('zone', 'Red zone')->limit(96)->get();
-        $vipTables = Table::where('zone', 'Vip zone')->limit(7)->get();
+        $vipTables = Table::where('zone', 'Vip zone')->limit(10)->get();
 
         return [
             'data' => [
