@@ -10,7 +10,7 @@ class Reservation extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['table_id', 'event_id', 'reserved_by', 'instagram_link', 'instagram_profile_picture'];
+    protected $fillable = ['table_id', 'event_id', 'reserved_by', 'is_temporary'];
 
     public function table()
     {

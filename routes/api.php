@@ -27,23 +27,21 @@ use App\Http\Controllers\ReservationController;
  If a route does not work, try stopping the server, running php artisan route:clear in the console, and starting the server again before trying anything else
 */
 
-Route::get('register', [AuthController::class, 'registerAdmin']);
 Route::post('login', [AuthController::class, 'login']);
 
-Route::get('users', [UserController::class, 'index']);
 Route::get('tables', [TableController::class, 'index']);
 
 Route::get('events/upcoming', [EventController::class, 'getUpcomingEvents']);
 Route::get('events/{event}/reservations', [EventController::class, 'getReservations']);
-Route::get('storage/events/{file}', function ($file) {
-    return response()->file('storage/events/' . $file);
+Route::post('events/{event}/reservations', [ReservationController::class, 'storeGuest']);
+Route::get('event-images/{file}', function ($file) {
+    return response()->file(storage_path('app/public/event-images/' . $file));
 });
 
 
 Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::get('user-details', [AuthController::class, 'userDetails']);
     Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
-    Route::put('events/{event}/update-paypal-links', [EventController::class, 'updatePaypalLinks']);
     Route::post('events/{event}/upload-image', [EventController::class, 'uploadEventImage']);
     Route::delete('events/{event}/delete-image', [EventController::class, 'deleteEventImage']);
     Route::resource('events', EventController::class);

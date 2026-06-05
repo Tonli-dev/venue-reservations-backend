@@ -46,9 +46,36 @@ class ReservationController extends Controller
         $reservation->table()->associate($request->table_id);
         $reservation->event()->associate($request->event_id);
         $reservation->reserved_by = $request->reserved_by;
-        $reservation->instagram_link = $request->instagram_link;
         $reservation->is_temporary = $request->is_temporary ?? false;
 
+        $reservation->save();
+
+        return new ReservationResource($reservation);
+    }
+
+    public function storeGuest(Request $request, Event $event)
+    {
+        $validated = $request->validate([
+            'table_id' => 'required|exists:tables,id',
+            'reserved_by' => 'required|string|max:255',
+            'is_temporary' => 'nullable|boolean',
+        ]);
+
+        $alreadyReserved = Reservation::where('event_id', $event->id)
+            ->where('table_id', $validated['table_id'])
+            ->exists();
+
+        if ($alreadyReserved) {
+            return response()->json([
+                'message' => 'This table is already reserved for the selected event.',
+            ], 422);
+        }
+
+        $reservation = new Reservation();
+        $reservation->table()->associate($validated['table_id']);
+        $reservation->event()->associate($event);
+        $reservation->reserved_by = $validated['reserved_by'];
+        $reservation->is_temporary = $validated['is_temporary'] ?? true;
         $reservation->save();
 
         return new ReservationResource($reservation);
@@ -63,7 +90,6 @@ class ReservationController extends Controller
         $reservation->table()->associate($request->table_id ?? $reservation->table_id);
         $reservation->event()->associate($request->event_id ?? $reservation->event_id);
         $reservation->reserved_by = $request->reserved_by ?? $reservation->reserved_by;
-        $reservation->instagram_link = $request->instagram_link ?? $reservation->instagram_link;
         $reservation->is_temporary = $request->is_temporary ?? $reservation->is_temporary;
 
         $reservation->save();
@@ -76,10 +102,4 @@ class ReservationController extends Controller
         return new ReservationResource($reservation);
     }
 
-    private function getInstagramProfilePicture($instagramLink)
-    {
-        // Implementirajte dohvaćanje slike profila s Instagrama koristeći API
-        return null; // Zamijenite stvarnom logikom
-    }
 }
-

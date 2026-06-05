@@ -39,7 +39,7 @@ class Event extends Model
     protected function imageUrl(): Attribute
     {
         return Attribute::make(
-            get: fn($value, $attributes) => $this->image_path ? asset("storage/event-images/{$this->image_path}") : "",
+            get: fn($value, $attributes) => $this->image_path ? url("api/event-images/{$this->image_path}") : "",
         );
     }
 }

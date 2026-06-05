@@ -2,31 +2,28 @@
 
 namespace Database\Seeders;
 
+use App\Models\Table;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class TablesSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     *
-     * @return void
      */
-    public function run()
+    public function run(): void
     {
-        $tables = [];
-
-        for ($i = 81; $i <= 120; $i++) {
-            $tables[] = [
-                'label' => (string)$i,
-                'zone' => 'Red zone',
-                'x' => 0,
-                'y' => 0,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
+        for ($i = 1; $i <= 96; $i++) {
+            Table::updateOrCreate(
+                ['label' => (string) $i, 'zone' => 'Red zone'],
+                ['x' => 0, 'y' => 0],
+            );
         }
 
-        DB::table('tables')->insert($tables);
+        for ($i = 1; $i <= 10; $i++) {
+            Table::updateOrCreate(
+                ['label' => (string) $i, 'zone' => 'Vip zone'],
+                ['x' => 0, 'y' => 0],
+            );
+        }
     }
 }

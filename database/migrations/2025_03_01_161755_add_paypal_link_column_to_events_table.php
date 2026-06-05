@@ -11,10 +11,6 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('events', function (Blueprint $table) {
-            $table->string('paypal_link')->nullable();
-            $table->string('paypal_link_vip')->nullable();
-        });
     }
 
     /**
@@ -22,9 +18,5 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('events', function (Blueprint $table) {
-            $table->dropColumn('paypal_link');
-            $table->dropColumn('paypal_link_vip');
-        });
     }
 };

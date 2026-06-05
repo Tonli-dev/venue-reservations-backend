@@ -19,7 +19,10 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['*'],
+    'allowed_origins' => [
+        env('FRONTEND_URL', 'http://localhost:4211'),
+        'http://127.0.0.1:4211',
+    ],
 
     'allowed_origins_patterns' => [],
 

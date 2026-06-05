@@ -25,7 +25,6 @@ class StoreReservationRequest extends FormRequest
             'table_id' => 'required|exists:tables,id',
             'event_id' => 'required|exists:events,id',
             'reserved_by' => 'required|string',
-            'instagram_link' => 'nullable|string',
             'is_temporary' => 'nullable|boolean',
         ];
     }

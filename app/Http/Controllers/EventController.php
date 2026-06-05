@@ -73,8 +73,6 @@ class EventController extends Controller
     {
         $event->name            = $request->name ?? $event->name;
         $event->date            = $request->date ?? $event->date;
-        $event->paypal_link     = isset($request->paypal_link) ? ($request->paypal_link ?? null) : $event->paypal_link;
-        $event->paypal_link_vip = isset($request->paypal_link_vip) ? ($request->paypal_link_vip ?? null): $event->paypal_link_vip;
         $event->save();
 
         return new EventResource($event);
@@ -98,16 +96,6 @@ class EventController extends Controller
     {
         return ReservationResource::collection($event->reservations);
     }
-    
-    public function updatePaypalLinks(Request $request, Event $event)
-    {
-        $event->paypal_link     = isset($request->paypal_link) ? $request->paypal_link : null;
-        $event->paypal_link_vip = isset($request->paypal_link_vip) ? $request->paypal_link_vip : null;
-        $event->save();
-
-        return new EventResource($event);
-    }
-
     public function uploadEventImage(Request $request, Event $event)
     {
         // Validate the incoming request
@@ -124,10 +112,11 @@ class EventController extends Controller
             // Process and store new image
             if ($request->hasFile('file')) {
                 // Generate unique filename to prevent overwriting
-                $fileName = time() . '_' . $request->file->getClientOriginalName();
+                $file = $request->file('file');
+                $fileName = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '-', $file->getClientOriginalName());
 
                 // Store the file
-                Storage::disk('local')->put('public/event-images/' . $fileName, file_get_contents($request->file));
+                Storage::disk('local')->putFileAs('public/event-images', $file, $fileName);
 
                 // Update event record
                 $event->image_path = $fileName;
@@ -137,11 +126,11 @@ class EventController extends Controller
             }
 
             return response()->json([
-                'error' => "Problem sa slikom, molimo pokušajte opet.",
+                'error' => 'There was a problem with the image. Please try again.',
             ], 422);
         } catch (\Exception $e) {
             return response()->json([
-                'error' => "Greška prilikom uploada slike: " . $e->getMessage(),
+                'error' => 'Image upload failed: ' . $e->getMessage(),
             ], 500);
         }
     }
@@ -166,11 +155,11 @@ class EventController extends Controller
             }
 
             return response()->json([
-                'message' => "Nema slike za brisanje.",
+                'message' => 'This event does not have an image to delete.',
             ]);
         } catch (\Exception $e) {
             return response()->json([
-                'error' => "Greška prilikom brisanja slike: " . $e->getMessage(),
+                'error' => 'Image deletion failed: ' . $e->getMessage(),
             ], 500);
         }
     }

@@ -21,7 +21,6 @@ class ReservationResource extends JsonResource
             'table' => new TableResource($this->table),
             'event' => new EventResource($this->event),
             'reserved_by' => $this->reserved_by,
-            'instagram_link' => $this->instagram_link,
             'is_temporary' => $this->is_temporary,
         ];
     }

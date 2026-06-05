@@ -16,8 +16,6 @@ return new class extends Migration
             $table->foreignId('table_id')->constrained()->onDelete('cascade');
             $table->foreignId('event_id')->constrained()->onDelete('cascade');
             $table->string('reserved_by');
-            $table->string('instagram_link')->nullable();
-            $table->string('instagram_profile_picture')->nullable();
             $table->timestamps();
         });
     }

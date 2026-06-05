@@ -9,7 +9,7 @@ class Table extends Model
 {
     use HasFactory;
     
-    protected $fillable = ['number', 'zone', 'x', 'y'];
+    protected $fillable = ['label', 'zone', 'x', 'y'];
 
     public function reservations()
     {
