@@ -11,11 +11,21 @@ class Event extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['name', 'date'];
+    protected $fillable = ['name', 'date', 'venue_id', 'scheme_version_id'];
 
     public function reservations()
     {
         return $this->hasMany(Reservation::class);
+    }
+
+    public function venue()
+    {
+        return $this->belongsTo(Venue::class);
+    }
+
+    public function schemeVersion()
+    {
+        return $this->belongsTo(SchemeVersion::class);
     }
 
     /* Scopes */

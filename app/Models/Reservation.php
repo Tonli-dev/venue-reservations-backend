@@ -10,11 +10,16 @@ class Reservation extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['table_id', 'event_id', 'reserved_by', 'is_temporary'];
+    protected $fillable = ['table_id', 'scheme_item_id', 'event_id', 'reserved_by', 'is_temporary'];
 
     public function table()
     {
         return $this->belongsTo(Table::class);
+    }
+
+    public function schemeItem()
+    {
+        return $this->belongsTo(SchemeItem::class);
     }
 
     public function event()

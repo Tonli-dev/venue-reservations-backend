@@ -24,6 +24,8 @@ class UpdateEventRequest extends FormRequest
         return [
             'name' => 'required|string',
             'date' => 'required|date',
+            'venue_id' => 'nullable|exists:venues,id',
+            'scheme_version_id' => 'nullable|exists:scheme_versions,id',
         ];
     }
 }

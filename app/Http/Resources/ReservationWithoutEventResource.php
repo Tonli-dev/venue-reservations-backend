@@ -17,6 +17,8 @@ class ReservationWithoutEventResource extends JsonResource
         return [
             'id' => $this->id,
             'table' => new TableResource($this->table),
+            'scheme_item_id' => $this->scheme_item_id,
+            'scheme_item' => $this->whenLoaded('schemeItem', fn () => new SchemeItemResource($this->schemeItem)),
             'reserved_by' => $this->reserved_by,
             'is_temporary' => $this->is_temporary,
         ];

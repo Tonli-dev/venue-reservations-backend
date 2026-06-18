@@ -15,4 +15,9 @@ class Table extends Model
     {
         return $this->hasMany(Reservation::class);
     }
+
+    public function schemeItems()
+    {
+        return $this->hasMany(SchemeItem::class, 'legacy_table_id');
+    }
 }

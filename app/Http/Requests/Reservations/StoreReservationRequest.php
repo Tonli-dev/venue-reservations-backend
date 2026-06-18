@@ -22,7 +22,8 @@ class StoreReservationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'table_id' => 'required|exists:tables,id',
+            'table_id' => 'nullable|exists:tables,id',
+            'scheme_item_id' => 'required_without:table_id|exists:scheme_items,id',
             'event_id' => 'required|exists:events,id',
             'reserved_by' => 'required|string',
             'is_temporary' => 'nullable|boolean',

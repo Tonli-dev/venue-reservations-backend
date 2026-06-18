@@ -16,9 +16,13 @@ class EventResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'venue_id' => $this->venue_id,
+            'scheme_version_id' => $this->scheme_version_id,
             'name' => $this->name,
             'date' => $this->date,
             'image_url' => $this->imageUrl,
+            'venue' => $this->whenLoaded('venue', fn () => new VenueResource($this->venue)),
+            'scheme_version' => $this->whenLoaded('schemeVersion', fn () => new SchemeVersionResource($this->schemeVersion)),
         ];
     }
 }

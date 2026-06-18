@@ -3,15 +3,22 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Events\StoreEventRequest;
 use App\Http\Requests\Events\UpdateEventRequest;
+use App\Http\Resources\EventSchemeResource;
 use App\Http\Resources\EventResource;
 use App\Http\Resources\EventWithReservationsResource;
 use App\Http\Resources\ReservationResource;
 use App\Models\Event;
+use App\Models\SchemeVersion;
+use App\Models\Venue;
+use App\Services\SchemeVersionSelector;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class EventController extends Controller
 {
+    public function __construct(private SchemeVersionSelector $schemeVersionSelector)
+    {
+    }
 
     public function index(Request $request)
     {
@@ -42,12 +49,13 @@ class EventController extends Controller
             $events = $events->orderByDate($sortDirection);
         }
 
-        $events = $events->paginate($perPage);
+        $events = $events->with(['venue', 'schemeVersion.template'])->paginate($perPage);
         return EventResource::collection($events);
     }
 
     public function show(Event $event)
     {
+        $event->load(['venue', 'schemeVersion.template', 'reservations.table', 'reservations.schemeItem.zone']);
         return new EventWithReservationsResource($event);
     }
 
@@ -57,12 +65,17 @@ class EventController extends Controller
 
     public function store(StoreEventRequest $request)
     {
-        $event       = new Event();
-        $event->name = $request->name;
-        $event->date = $request->date;
+        $venue = $this->resolveVenue($request->venue_id);
+        $schemeVersion = $this->resolveSchemeVersion($venue, $request->date, $request->scheme_version_id);
+
+        $event                    = new Event();
+        $event->venue_id          = $venue?->id;
+        $event->scheme_version_id = $schemeVersion?->id;
+        $event->name              = $request->name;
+        $event->date              = $request->date;
         $event->save();
 
-        return new EventResource($event);
+        return new EventResource($event->load(['venue', 'schemeVersion.template']));
     }
 
     public function edit(Event $event)
@@ -71,11 +84,28 @@ class EventController extends Controller
 
     public function update(UpdateEventRequest $request, Event $event)
     {
-        $event->name            = $request->name ?? $event->name;
-        $event->date            = $request->date ?? $event->date;
+        $venue = $this->resolveVenue($request->venue_id ?? $event->venue_id);
+        $schemeVersion = $request->has('scheme_version_id')
+            ? $this->resolveSchemeVersion($venue, $request->date ?? $event->date, $request->scheme_version_id)
+            : $event->schemeVersion;
+
+        if ($schemeVersion && $event->scheme_version_id && $schemeVersion->id !== $event->scheme_version_id && $event->reservations()->exists()) {
+            return response()->json([
+                'message' => 'Events with existing reservations cannot be reassigned to a different scheme version.',
+            ], 422);
+        }
+
+        if (!$schemeVersion && !$event->scheme_version_id) {
+            $schemeVersion = $this->resolveSchemeVersion($venue, $request->date ?? $event->date);
+        }
+
+        $event->venue_id          = $venue?->id ?? $event->venue_id;
+        $event->scheme_version_id = $schemeVersion?->id ?? $event->scheme_version_id;
+        $event->name              = $request->name ?? $event->name;
+        $event->date              = $request->date ?? $event->date;
         $event->save();
 
-        return new EventResource($event);
+        return new EventResource($event->load(['venue', 'schemeVersion.template']));
     }
 
     public function destroy(Event $event)
@@ -87,6 +117,7 @@ class EventController extends Controller
     public function getUpcomingEvents()
     {
         $events = Event::where('date', '>', now())
+            ->with(['venue', 'schemeVersion.template'])
             ->orderBy('date', 'asc')
             ->get();
         return EventResource::collection($events);
@@ -94,7 +125,20 @@ class EventController extends Controller
 
     public function getReservations(Event $event)
     {
-        return ReservationResource::collection($event->reservations);
+        return ReservationResource::collection($event->reservations()->with(['table', 'schemeItem.zone'])->get());
+    }
+
+    public function getScheme(Event $event)
+    {
+        $event->load(['venue', 'reservations.table', 'reservations.schemeItem.zone']);
+        $schemeVersion = $event->schemeVersion()
+            ->with(['template', 'zones', 'items.zone', 'elements'])
+            ->first();
+
+        return new EventSchemeResource([
+            'event' => $event,
+            'scheme_version' => $schemeVersion,
+        ]);
     }
     public function uploadEventImage(Request $request, Event $event)
     {
@@ -162,5 +206,30 @@ class EventController extends Controller
                 'error' => 'Image deletion failed: ' . $e->getMessage(),
             ], 500);
         }
+    }
+
+    private function resolveVenue(?int $venueId): ?Venue
+    {
+        if ($venueId) {
+            return Venue::findOrFail($venueId);
+        }
+
+        return Venue::query()->orderBy('id')->first();
+    }
+
+    private function resolveSchemeVersion(?Venue $venue, string $date, ?int $schemeVersionId = null): ?SchemeVersion
+    {
+        if (!$venue) {
+            return null;
+        }
+
+        if ($schemeVersionId) {
+            return SchemeVersion::query()
+                ->where('id', $schemeVersionId)
+                ->whereHas('template', fn ($query) => $query->where('venue_id', $venue->id))
+                ->firstOrFail();
+        }
+
+        return $this->schemeVersionSelector->defaultForVenueAndDate($venue, $date);
     }
 }
